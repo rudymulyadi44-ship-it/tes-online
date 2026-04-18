@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Accounting - Tes Online</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f4f7f6; 
+            padding: 20px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            margin-bottom: 25px; 
+            width: 100%;
+            max-width: 400px;
+        }
+        h3 { margin-top: 0; color: #2c3e50; text-align: center; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 10px 0; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 14px;
+        }
+        button { 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 8px; 
+            width: 100%; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        button:hover { background: #2980b9; }
+        
+        table { 
+            width: 100%; 
+            max-width: 500px;
+            border-collapse: collapse; 
+            background: white; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        }
+        th { background: #3498db; color: white; padding: 15px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        tr:hover { background: #e8f4fd; }
+        .nominal { font-weight: bold; color: #27ae60; text-align: right; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h3>Input Jurnal v2.0 (Online)</h3>
+        <input type="text" id="nama" placeholder="Nama Item... (Contoh: Gaji)">
+        <input type="number" id="nominal" placeholder="Nominal Angka... (Contoh: 50000)">
+        <button onclick="kirim()">SIMPAN & UPDATE TABEL</button>
+    </div>
+
+    <table id="tabelData">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th style="text-align: right;">Nominal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Data akan muncul di sini secara otomatis -->
+        </tbody>
+    </table>
+
+    <script>
+        // Fungsi untuk memuat data saat halaman dibuka
+        window.onload = function() {
+            tampilkanData();
+        };
+
+        function kirim() {
+            var n = document.getElementById('nama').value;
+            var v = document.getElementById('nominal').value;
+
+            if(n == '' || v == '') { 
+                alert('Isi dulu bos!'); 
+                return; 
+            }
+
+            // Simpan ke LocalStorage (Simulasi Database Browser)
+            var dataLokal = JSON.parse(localStorage.getItem('dataAccounting') || '[]');
+            dataLokal.push({ nama: n, nominal: parseInt(v) });
+            localStorage.setItem('dataAccounting', JSON.stringify(dataLokal));
+
+            // Bersihkan input
+            document.getElementById('nama').value = '';
+            document.getElementById('nominal').value = '';
+
+            // Update Tampilan
+            tampilkanData();
+            alert('Mantap! Data "' + n + '" Berhasil Masuk.');
+        }
+
+        function tampilkanData() {
+            var tbody = document.querySelector('#tabelData tbody');
+            var dataLokal = JSON.parse(localStorage.getItem('dataAccounting') || '[]');
+            
+            tbody.innerHTML = ''; // Kosongkan tabel dulu
+
+            if (dataLokal.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#999">Belum ada data.</td></tr>';
+                return;
+            }
+
+            dataLokal.forEach(function(item) {
+                var row = `<tr>
+                    <td>${item.nama}</td>
+                    <td class="nominal">Rp ${item.nominal.toLocaleString('id-ID')}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+    </script>
+</body>
+</html>
